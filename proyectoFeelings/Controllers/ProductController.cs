@@ -610,5 +610,44 @@ namespace proyectoFeelings.Controllers
             return View(model);
 
         }
+        [HttpPost]
+        public async Task<IActionResult> ProductReduction(int productId, int storeId, int quantity,ProductViewModel model)
+        {
+
+            if (productId == null || storeId == null)
+            {
+                return NotFound();
+            }
+            var product = await _context.Product.FindAsync(productId);
+            var storeProduct = await _context.StoreProduct.FindAsync(productId, storeId);
+
+            if (storeProduct == null)
+            {
+                return NotFound();
+
+            }
+            var currentUser = await userManager.GetUserAsync(User);
+            var CurrentQuantity = storeProduct.Quantity;
+            storeProduct.Quantity = quantity;
+            var record1 = new Record
+            {
+                ProductID = productId,
+                CurrentStoreID = storeId,
+                Type = 3,
+                Quantity = CurrentQuantity,
+                NewQuantity = quantity,
+                DateTime = DateTime.Now,
+                Active = false,
+                Author = currentUser.FullName,
+                ReductionReason = model.Reason,
+                Comment = $"Se rebajaron {CurrentQuantity - quantity} productos por el administrador"
+            };
+            _context.Record.Add(record1);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Producto rebajado correctamente por el administrador";
+
+            return RedirectToAction(nameof(GeneralReduction));
+        }
+
     }
 }
