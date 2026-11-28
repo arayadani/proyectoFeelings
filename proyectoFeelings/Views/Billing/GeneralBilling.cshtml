@@ -197,13 +197,27 @@
 
                             option.value = item.code;
 
+                            // Store additional information
+                            option.dataset.description = item.description;
+                            option.dataset.price = item.price;
+
                             list.appendChild(option);
                         });
-                         // Modify productoInput
-                           productoInput.value = data[0].description;
-                           // Modify precioInput
-                            precioInput.value = data[0].price;
+
                     });
+            });
+
+            // Detect selected option
+            input.addEventListener("change", function () {
+
+                const selectedOption = Array.from(list.options)
+                    .find(option => option.value === this.value);
+
+                if (selectedOption) {
+                    productoInput.value = selectedOption.dataset.description;
+                    precioInput.value = selectedOption.dataset.price;
+                }
+
             });
 
 

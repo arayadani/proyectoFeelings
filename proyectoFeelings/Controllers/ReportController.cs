@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.Text;
-using Microsoft.Extensions.Configuration;
-using System.Data.SqlClient;
 
 namespace proyectoFeelings.Controllers
 {
@@ -21,35 +22,97 @@ namespace proyectoFeelings.Controllers
 
         }
 
-        public ActionResult DescargarProductosMasVendidos(
+        public async Task<ActionResult> ProductosMasVendidos(
         DateTime? desde,
         DateTime? hasta)
         {
+            /// consulta al sql base de datos para sacar el mas vendido 
+            string sql = @"
+      
+                           SELECT
+                    ProductID as 'Codigo',
+                    SUM(ISNULL(Quantity, 0) - ISNULL(NewQuantity, 0)) AS 'Total Vendido'
+                FROM [FeelingsDB].[dbo].[Record]
+                WHERE [Type] = 6
+                    AND [DateTime] >= @Desde
+                    AND [DateTime] < DATEADD(DAY, 1, @Hasta) 
+	                And ProductID is not null
+                GROUP BY ProductID
+                ORDER BY 'Total Vendido' DESC;
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+        public async Task<ActionResult> ProductosMenosVendidos(
+                DateTime? desde,
+                DateTime? hasta)
+                    {
+                        string sql = @"
+                    SELECT
+                        ProductID AS [Codigo],
+                        SUM(ISNULL(Quantity, 0) - ISNULL(NewQuantity, 0)) AS [Total Vendido]
+                    FROM [FeelingsDB].[dbo].[Record]
+                    WHERE [Type] = 6
+                        AND [DateTime] >= @Desde
+                        AND [DateTime] < DATEADD(DAY, 1, @Hasta)
+                        AND ProductID IS NOT NULL
+                    GROUP BY ProductID
+                    ORDER BY [Total Vendido] ASC;
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+        public async Task<ActionResult> RebajoAdminProductos(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+              select ProductID as 'cod', Comment as 'Comentario', DateTime as 'Fecha', Author as 'Usuario', ReductionReason as 'Motivo'
+  from Record where Type =7   AND [DateTime] >= @Desde
+   AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+        private string EscapeCsv(string value)
+        {
+            return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
+        }
+        
+
+        public ActionResult ExecuteSQLQuery( string sql,
+            DateTime? desde,
+            DateTime? hasta)
+        {
+
+            Console.WriteLine(sql);
             if (!desde.HasValue || !hasta.HasValue ||
-             desde.Value.Date > hasta.Value.Date)
+                desde.Value.Date > hasta.Value.Date)
             {
                 return BadRequest("Debe indicar un rango de fechas válido.");
             }
 
 
-
-            string sql = @"
-             select * from Product;";
             StringBuilder csv = new StringBuilder();
+
             string connectionString =
-             _configuration.GetConnectionString("Default");
+                _configuration.GetConnectionString("Default");
+
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 using (SqlCommand command = new SqlCommand(sql, connection))
                 {
-                    command.Parameters.AddWithValue("@Desde", desde.Value.Date);
-                    command.Parameters.AddWithValue("@Hasta", hasta.Value.Date.AddDays(1));
+                    command.Parameters.Add("@Desde", SqlDbType.DateTime).Value =
+                        desde.Value.Date;
+
+                    command.Parameters.Add("@Hasta", SqlDbType.DateTime).Value =
+                        hasta.Value.Date.AddDays(1);
 
                     connection.Open();
 
                     using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        // Agregar encabezados automáticamente
+                        // Encabezados
                         for (int i = 0; i < reader.FieldCount; i++)
                         {
                             csv.Append(EscapeCsv(reader.GetName(i)));
@@ -60,14 +123,16 @@ namespace proyectoFeelings.Controllers
 
                         csv.AppendLine();
 
-                        // Agregar todos los registros
+                        // Datos
                         while (reader.Read())
                         {
                             for (int i = 0; i < reader.FieldCount; i++)
                             {
                                 string value = reader.IsDBNull(i)
                                     ? ""
-                                    : Convert.ToString(reader.GetValue(i), CultureInfo.InvariantCulture);
+                                    : Convert.ToString(
+                                        reader.GetValue(i),
+                                        CultureInfo.InvariantCulture);
 
                                 csv.Append(EscapeCsv(value));
 
@@ -81,7 +146,6 @@ namespace proyectoFeelings.Controllers
                 }
             }
 
-            // Generar archivo
             byte[] archivo = Encoding.UTF8.GetPreamble()
                 .Concat(Encoding.UTF8.GetBytes(csv.ToString()))
                 .ToArray();
@@ -89,15 +153,8 @@ namespace proyectoFeelings.Controllers
             return File(
                 archivo,
                 "text/csv",
-                "ReporteInventario.csv"
+                "Reports.csv"
             );
-
-            return View();
-        }
-
-        private string EscapeCsv(string value)
-        {
-            return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
         }
     }
 }

@@ -633,7 +633,7 @@ namespace proyectoFeelings.Controllers
             {
                 ProductID = productId,
                 CurrentStoreID = storeId,
-                Type = 3,
+                Type = 7,
                 Quantity = CurrentQuantity,
                 NewQuantity = quantity,
                 DateTime = DateTime.Now,
