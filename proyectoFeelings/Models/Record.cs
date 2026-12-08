@@ -16,6 +16,8 @@ namespace proyectoFeelings.Models
         public int? ProductID { get; set; }
         public string Comment { get; set; }
         public int Type { get; set; }
+
+        public int? Code { get; set; }
         public DateTime DateTime { get; set; }
 
    //     [ForeignKey("Store")]

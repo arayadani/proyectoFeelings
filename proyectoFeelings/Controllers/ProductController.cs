@@ -115,6 +115,7 @@ namespace proyectoFeelings.Controllers
                 var record = new Record
                 {
                     Description = Product.Description,
+                    Code = Convert.ToInt32(Product.Code),
                     CurrentPrice = Convert.ToInt32(Product.Price),
                     Provider = Product.Provider,
                     Status = Product.Status,
@@ -123,7 +124,8 @@ namespace proyectoFeelings.Controllers
                     ProductID = product.ProductID,
                     Quantity = StoreProduct.Quantity,
                     CurrentStoreID = (int)storeId,
-                    Comment = $"Se creo el producto: {product.Description}"
+                    Comment = $"Se creo el producto: {product.Description}",
+                    Active = false
 
                 };
                 _context.Record.Add(record);
@@ -253,6 +255,7 @@ namespace proyectoFeelings.Controllers
             var record = new Record
             {
                 ProductID = (int)model.ProductID,
+                Code = Convert.ToInt32(model.Code),
                 CurrentStoreID = model.StoreID,
                 Type = 3,
                 Quantity = Quantity,
@@ -359,7 +362,6 @@ namespace proyectoFeelings.Controllers
 
 
             }).ToList();
-        //    Console.WriteLine(notifications + "HOLA TESTEO"); // Debugging line
 
             return View(notifications);
         }
@@ -426,6 +428,7 @@ namespace proyectoFeelings.Controllers
             var record = new Record
             {
                 ProductID = model.ProductID,
+                Code = Convert.ToInt32(model.Code),
                 CurrentStoreID = model.CurrentStoreID,
                 NewStoreID = userStoreID ?? 0, // Assuming StoreID is an int, provide a default value if null
                 Type = 1,
@@ -500,6 +503,7 @@ namespace proyectoFeelings.Controllers
             var record1 = new Record
             {
                 ProductID = ProductID,
+                Code = Convert.ToInt32(Code),
                 CurrentStoreID = CurrentStoreID,
                 NewStoreID = NewStoreID,
                 Type = 1,
@@ -513,7 +517,9 @@ namespace proyectoFeelings.Controllers
             _context.Record.Add(record1);
             var record2 = new Record
             {
+
                 ProductID = ProductID,
+                Code = Convert.ToInt32(Code),
                 CurrentStoreID = CurrentStoreID,
                 NewStoreID = NewStoreID,
                 Type = 1,
@@ -640,7 +646,8 @@ namespace proyectoFeelings.Controllers
                 Active = false,
                 Author = currentUser.FullName,
                 ReductionReason = model.Reason,
-                Comment = $"Se rebajaron {CurrentQuantity - quantity} productos por el administrador"
+                Comment = $"Se rebajaron {CurrentQuantity - quantity} productos por el administrador",
+                Code = Convert.ToInt32(model.Code)
             };
             _context.Record.Add(record1);
             await _context.SaveChangesAsync();

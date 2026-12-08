@@ -30,14 +30,14 @@ namespace proyectoFeelings.Controllers
             string sql = @"
       
                            SELECT
-                    ProductID as 'Codigo',
+                    Code as 'Codigo',
                     SUM(ISNULL(Quantity, 0) - ISNULL(NewQuantity, 0)) AS 'Total Vendido'
                 FROM [FeelingsDB].[dbo].[Record]
                 WHERE [Type] = 6
                     AND [DateTime] >= @Desde
                     AND [DateTime] < DATEADD(DAY, 1, @Hasta) 
-	                And ProductID is not null
-                GROUP BY ProductID
+	                And Code is not null
+                GROUP BY Code
                 ORDER BY 'Total Vendido' DESC;
                 ";
 
@@ -49,14 +49,14 @@ namespace proyectoFeelings.Controllers
                     {
                         string sql = @"
                     SELECT
-                        ProductID AS [Codigo],
+                        Code AS [Codigo],
                         SUM(ISNULL(Quantity, 0) - ISNULL(NewQuantity, 0)) AS [Total Vendido]
                     FROM [FeelingsDB].[dbo].[Record]
                     WHERE [Type] = 6
                         AND [DateTime] >= @Desde
                         AND [DateTime] < DATEADD(DAY, 1, @Hasta)
-                        AND ProductID IS NOT NULL
-                    GROUP BY ProductID
+                        AND Code IS NOT NULL
+                    GROUP BY Code
                     ORDER BY [Total Vendido] ASC;
                 ";
 
@@ -67,7 +67,7 @@ namespace proyectoFeelings.Controllers
                DateTime? hasta)
         {
             string sql = @"
-              select ProductID as 'cod', Comment as 'Comentario', DateTime as 'Fecha', Author as 'Usuario', ReductionReason as 'Motivo'
+              select Code as 'cod', Comment as 'Comentario', DateTime as 'Fecha', Author as 'Usuario', ReductionReason as 'Motivo'
   from Record where Type =7   AND [DateTime] >= @Desde
    AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";

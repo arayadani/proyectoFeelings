@@ -85,7 +85,6 @@ namespace proyectoFeelings.Controllers
                 return NotFound();
             }
 
-            //Console.WriteLine("total3:" + total);
 
 
             var invoice = new Invoice
@@ -166,9 +165,10 @@ namespace proyectoFeelings.Controllers
                     Active = false,
                     Author = currentUser.FullName,
                     Quantity = storeProduct.Quantity + cantidad,
-                    NewQuantity= storeProduct.Quantity,
-                    PaymentMethod = metodoPago  ,
-                    Comment = $"Rebajo por factura: {Invoice.InvoiceId}"
+                    NewQuantity = storeProduct.Quantity,
+                    PaymentMethod = metodoPago,
+                    Comment = $"Rebajo por factura: {Invoice.InvoiceId}",
+                    Code = product.Code,
                 };
                 _context.Record.Add(record2);
                 await _context.SaveChangesAsync();
