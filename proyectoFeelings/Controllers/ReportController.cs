@@ -67,13 +67,66 @@ namespace proyectoFeelings.Controllers
                DateTime? hasta)
         {
             string sql = @"
-              select Code as 'cod', Comment as 'Comentario', DateTime as 'Fecha', Author as 'Usuario', ReductionReason as 'Motivo'
-  from Record where Type =7   AND [DateTime] >= @Desde
-   AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+              select r.Code as 'Codigo', r.Comment as 'Comentario', r.DateTime as 'Fecha', r.Author as 'Usuario', r.ReductionReason as 'Motivo', s.StoreName as 'Tienda'
+                from Record r, Store s
+                where r.CurrentStoreID = s.StoreID
+	                AND Type =7   AND [DateTime] >= @Desde
+	                AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
             return ExecuteSQLQuery(sql, desde, hasta);
         }
+
+        public async Task<ActionResult> VentasTotales(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+              select r.Code as 'Codigo', r.InvoiceId as 'Numero factura', r.DateTime as 'Fecha', r.Author as 'Usuario', s.StoreName as 'Tienda', (r.Quantity - r.NewQuantity) as 'Productos vendidos', r.Total
+from Record r, Store s
+where r.CurrentStoreID = s.StoreID
+	AND r.Type =6   
+	AND r.Code is not null
+	AND [DateTime] >= @Desde
+	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+
+        public async Task<ActionResult> ModificacionProducto(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+              select r.Code as 'Codigo', r.Comment as 'Comentario', r.DateTime as 'Fecha', r.Author as 'Usuario', s.StoreName as 'Tienda', r.Description as 'Descrípción', r.NewDescription as 'Nueva Descripcion', r.CurrentPrice as 'Precio anterior', r.NewPrice as 'Precio actual', r.Provider as 'Proveedor anterior', r.NewProvider as 'Proveedor actual', r.Status as 'Estado anterior', r.NewStatus as 'Estado actual', r.Category as 'Categoria anterior', r.NewCategory as 'Categoria actual'
+from Record r, Store s
+where r.CurrentStoreID = s.StoreID
+	AND r.Type = 3
+	AND r.Code is not null
+	AND [DateTime] >= @Desde
+	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+
+        public async Task<ActionResult> IngresoProducto(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+             select r.Code as 'Codigo', r.Comment as 'Comentario', r.DateTime as 'Fecha', r.Author as 'Usuario', s.StoreName as 'Tienda', r.Description as 'Descripción', r.CurrentPrice as 'Precio', r.Provider as 'Proveedor', r.Status as 'Estado', r.Category as 'Categoria'
+from Record r, Store s
+where r.CurrentStoreID = s.StoreID
+	AND r.Type = 0
+	AND [DateTime] >= @Desde
+	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+
         private string EscapeCsv(string value)
         {
             return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";

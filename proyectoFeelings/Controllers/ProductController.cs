@@ -122,11 +122,11 @@ namespace proyectoFeelings.Controllers
                     Category = Product.Category,
                     Author = currentUser.FullName,
                     ProductID = product.ProductID,
+                    DateTime = DateTime.Now,
                     Quantity = StoreProduct.Quantity,
                     CurrentStoreID = (int)storeId,
                     Comment = $"Se creo el producto: {product.Description}",
                     Active = false
-
                 };
                 _context.Record.Add(record);
                 await _context.SaveChangesAsync();
