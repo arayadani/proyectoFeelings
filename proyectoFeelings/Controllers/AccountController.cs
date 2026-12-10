@@ -36,31 +36,33 @@ namespace proyectoFeelings.Controllers
             if (!ModelState.IsValid) //aqui valida si el modelo NO es valido y entra al if
             {
                 return View(model);
-
             }
-            
                var user = await userManager.FindByEmailAsync(model.Email); //le dice al usermanager que busque a un user por medio del correo y lo guarda en la variable user
                if (user == null)
                {
-
                    return NotFound();
-
                }
                if (!user.Status) // check si el status NO es true y devuelve la vista del inactive user
                {
                    return RedirectToAction("InactiveUser");
-
                }
-           
             var result = await signInManager.PasswordSignInAsync(model.Email, model.Password, false, lockoutOnFailure: false); // crea la variable user y verifica que los variables matcheen con lo que ingresamos y entra o no al if
             if (result.Succeeded)
             {
+                var record = new Record
+                {
+                    Email = model.Email,
+                    DateTime = DateTime.Now,
+                    Active = false,
+                    Type = 8,
+                    Comment = $"Inicio de sesion por {model.Email}",
+                };
+                _context.Record.Add(record);
+                await _context.SaveChangesAsync();
                 return RedirectToAction("Index", "Home"); // que si se hizo el login correctamente redirige al controlador de home
             }
             ModelState.AddModelError(string.Empty, "Error al iniciar sesion");// si no se hace el login correctamente manda un error
             return View(model);
-
-
         }
 
 

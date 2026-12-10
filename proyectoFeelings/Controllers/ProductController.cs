@@ -512,7 +512,7 @@ namespace proyectoFeelings.Controllers
                 DateTime = DateTime.Now,
                 Active = false,
                 Author = currentUser.FullName,
-                Comment = $"Se rebajaron {Quantity-NewQuantity} productos"
+                Comment = $"Se trasladaron {Quantity-NewQuantity} productos"
             };
             _context.Record.Add(record1);
             var record2 = new Record
@@ -528,7 +528,7 @@ namespace proyectoFeelings.Controllers
                 DateTime = DateTime.Now,
                 Active = false,
                 Author = currentUser.FullName,
-                Comment = $"Se adicionaron {Quantity - NewQuantity} productos"
+                Comment = $"Se recibieron {Quantity - NewQuantity} productos"
             };
             _context.Record.Add(record2);
             await _context.SaveChangesAsync();
@@ -539,6 +539,7 @@ namespace proyectoFeelings.Controllers
 
         public async Task<IActionResult> RejectMove(int ProductID, int StoreID, int Type)
         {
+            var currentUser = await userManager.GetUserAsync(User);
             var record = await _context.Record
                           .FirstOrDefaultAsync(r =>
                               r.CurrentStoreID == StoreID &&
@@ -552,6 +553,19 @@ namespace proyectoFeelings.Controllers
             }
 
             record.Active = false;
+            var record2 = new Record
+            {
+                ProductID = ProductID,
+                Code = Convert.ToInt32(record.Code),
+                CurrentStoreID = record.CurrentStoreID,
+                NewStoreID = record.NewStoreID,
+                Type = 1,
+                DateTime = DateTime.Now,
+                Active = false,
+                Author = currentUser.FullName,
+                Comment = $"Se declino la solicitud de traslado."
+            };
+            _context.Record.Add(record2);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Traslado declinado correctamente";
             return RedirectToAction(nameof(ProductNotification));

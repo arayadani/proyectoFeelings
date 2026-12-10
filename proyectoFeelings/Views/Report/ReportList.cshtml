@@ -182,6 +182,42 @@
                                 </button>
                             </td>
                         </tr>
+
+                        <tr>
+                            <td>7</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de inicio de sesion.
+                            </td>
+                            <td>Reporte de inicios de sesion en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte7()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>8</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de traslados de productos.
+                            </td>
+                            <td>Reporte de traslados de productos en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte8()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
                     </tbody>
 
                 </table>
@@ -297,6 +333,32 @@
 
                 window.location.href = url;
             }
+
+            function descargarReporte7() {
+
+                    var desde = $('#desde').val();
+                    var hasta = $('#hasta').val();
+
+                    var url = '@Url.Action("InicioDeSesion", "Report")';
+
+                    url += '?desde=' + encodeURIComponent(desde);
+                    url += '&hasta=' + encodeURIComponent(hasta);
+
+                    window.location.href = url;
+                }
+
+            function descargarReporte8() {
+
+                        var desde = $('#desde').val();
+                        var hasta = $('#hasta').val();
+
+                        var url = '@Url.Action("Traslados", "Report")';
+
+                        url += '?desde=' + encodeURIComponent(desde);
+                        url += '&hasta=' + encodeURIComponent(hasta);
+
+                        window.location.href = url;
+                    }
     </script>
 
 }

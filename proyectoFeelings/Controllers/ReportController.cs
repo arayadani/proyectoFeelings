@@ -127,6 +127,53 @@ where r.CurrentStoreID = s.StoreID
             return ExecuteSQLQuery(sql, desde, hasta);
         }
 
+        public async Task<ActionResult> InicioDeSesion(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+                select r.email as 'Correo', r.Comment as 'Comentario', r.DateTime as 'Fecha'
+from Record r 
+	Where r.Type = 8
+	AND [DateTime] >= @Desde
+	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+
+
+        public async Task<ActionResult> Traslados(
+               DateTime? desde,
+               DateTime? hasta)
+        {
+            string sql = @"
+SELECT
+    r.Code AS 'Codigo',
+    r.Comment AS 'Comentario',
+    r.DateTime AS 'Fecha',
+    so.StoreName AS 'Tienda origen',
+    sd.StoreName AS 'Tienda destino',
+    r.Author AS 'Responsable'
+
+FROM Record r
+
+LEFT JOIN Store so
+    ON r.CurrentStoreID = so.StoreID
+
+LEFT JOIN Store sd
+    ON r.NewStoreID = sd.StoreID
+
+WHERE
+    r.Type = 1
+    AND r.DateTime >= @Desde
+    AND r.DateTime < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta);
+        }
+
+
         private string EscapeCsv(string value)
         {
             return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
