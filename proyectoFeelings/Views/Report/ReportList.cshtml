@@ -146,9 +146,34 @@
                             </td>
                         </tr>
 
-
                         <tr>
                             <td>5</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Ventas totales de una tienda específica.
+                            </td>
+                            <td>
+                                <select id="tienda" name="StoreName" class="form-control">
+                                    <option value="">Seleccione una tienda</option>
+                                    @foreach (var tienda in ViewBag.Tiendas)
+                                    {
+                                        <option value="@tienda.StoreID">@tienda.StoreName</option>
+                                    }
+                                </select>
+                            </td>
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte9()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>6</td>
                             <td>
                                 <i class="fas fa-file-excel text-success mr-2"></i>
                                 Reporte de modificaciones de productos.
@@ -166,7 +191,7 @@
                         </tr>
 
                         <tr>
-                            <td>6</td>
+                            <td>7</td>
                             <td>
                                 <i class="fas fa-file-excel text-success mr-2"></i>
                                 Reporte de ingreso de nuevos productos.
@@ -184,7 +209,7 @@
                         </tr>
 
                         <tr>
-                            <td>7</td>
+                            <td>8</td>
                             <td>
                                 <i class="fas fa-file-excel text-success mr-2"></i>
                                 Reporte de inicio de sesion.
@@ -202,7 +227,7 @@
                         </tr>
 
                         <tr>
-                            <td>8</td>
+                            <td>9</td>
                             <td>
                                 <i class="fas fa-file-excel text-success mr-2"></i>
                                 Reporte de traslados de productos.
@@ -359,6 +384,21 @@
 
                         window.location.href = url;
                     }
+
+                function descargarReporte9() {
+
+                            var desde = $('#desde').val();
+                            var hasta = $('#hasta').val();
+                            var tienda = $('#tienda').val();
+
+                            var url = '@Url.Action("VentasPorTienda", "Report")';
+
+                            url += '?desde=' + encodeURIComponent(desde);
+                            url += '&hasta=' + encodeURIComponent(hasta);
+                            url += '&tienda=' + encodeURIComponent(tienda);
+
+                            window.location.href = url;
+                        }
     </script>
 
 }

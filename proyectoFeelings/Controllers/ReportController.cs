@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using proyectoFeelings.Data;
+using proyectoFeelings.Models;
 using System.Data;
-using System.Data.SqlClient;
 using System.Globalization;
 using System.Text;
 
@@ -10,14 +12,23 @@ namespace proyectoFeelings.Controllers
 {
     public class ReportController : Controller
     {
+        private readonly AppDbContext _context;
+        private readonly SignInManager<User> signInManager;
+        private readonly UserManager<User> userManager;
+        private readonly RoleManager<IdentityRole> roleManager;
         private readonly IConfiguration _configuration;
 
-        public ReportController(IConfiguration configuration)
+        public ReportController(SignInManager<User> signInManager, UserManager<User> userManager, RoleManager<IdentityRole> roleManager, AppDbContext context, IConfiguration configuration)
         {
+            this._context = context;
+            this.signInManager = signInManager;
+            this.userManager = userManager;
+            this.roleManager = roleManager;
             _configuration = configuration;
         }
         public IActionResult ReportList()
         {
+            ViewBag.Tiendas = _context.Store.ToList();
             return View();
 
         }
@@ -41,7 +52,7 @@ namespace proyectoFeelings.Controllers
                 ORDER BY 'Total Vendido' DESC;
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
         public async Task<ActionResult> ProductosMenosVendidos(
                 DateTime? desde,
@@ -60,7 +71,7 @@ namespace proyectoFeelings.Controllers
                     ORDER BY [Total Vendido] ASC;
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
         public async Task<ActionResult> RebajoAdminProductos(
                DateTime? desde,
@@ -74,7 +85,7 @@ namespace proyectoFeelings.Controllers
 	                AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
 
         public async Task<ActionResult> VentasTotales(
@@ -91,7 +102,7 @@ where r.CurrentStoreID = s.StoreID
 	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
 
         public async Task<ActionResult> ModificacionProducto(
@@ -108,7 +119,7 @@ where r.CurrentStoreID = s.StoreID
 	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
 
         public async Task<ActionResult> IngresoProducto(
@@ -124,7 +135,7 @@ where r.CurrentStoreID = s.StoreID
 	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
 
         public async Task<ActionResult> InicioDeSesion(
@@ -139,7 +150,7 @@ from Record r
 	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null);
         }
 
 
@@ -170,7 +181,26 @@ WHERE
     AND r.DateTime < DATEADD(DAY, 1, @Hasta);
                 ";
 
-            return ExecuteSQLQuery(sql, desde, hasta);
+            return ExecuteSQLQuery(sql, desde, hasta, null
+                );
+        }
+
+        public async Task<ActionResult> VentasPorTienda(
+               DateTime? desde,
+               DateTime? hasta,
+               int? tienda)
+        {
+            string sql = @"
+                select r.Code as 'Codigo', r.InvoiceId as 'Numero factura', r.DateTime as 'Fecha', r.Author as 'Usuario', s.StoreName as 'Tienda', (r.Quantity - r.NewQuantity) as 'Productos vendidos', r.Total
+from Record r, Store s
+where r.CurrentStoreID = s.StoreID AND s.StoreID = @Tienda
+	AND r.Type =6   
+	AND r.Code is not null
+	AND [DateTime] >= @Desde
+	AND [DateTime] < DATEADD(DAY, 1, @Hasta);
+                ";
+
+            return ExecuteSQLQuery(sql, desde, hasta, tienda);
         }
 
 
@@ -182,7 +212,8 @@ WHERE
 
         public ActionResult ExecuteSQLQuery( string sql,
             DateTime? desde,
-            DateTime? hasta)
+            DateTime? hasta,
+            int? tienda)
         {
 
             Console.WriteLine(sql);
@@ -191,7 +222,6 @@ WHERE
             {
                 return BadRequest("Debe indicar un rango de fechas válido.");
             }
-
 
             StringBuilder csv = new StringBuilder();
 
@@ -207,6 +237,9 @@ WHERE
 
                     command.Parameters.Add("@Hasta", SqlDbType.DateTime).Value =
                         hasta.Value.Date.AddDays(1);
+
+                    command.Parameters.Add("@Tienda", SqlDbType.Int).Value =
+                        tienda ?? (object)DBNull.Value;
 
                     connection.Open();
 
