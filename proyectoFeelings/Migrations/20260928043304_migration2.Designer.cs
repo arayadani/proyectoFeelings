@@ -12,8 +12,8 @@ using proyectoFeelings.Data;
 namespace proyectoFeelings.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260908042037_migration70")]
-    partial class migration70
+    [Migration("20260928043304_migration2")]
+    partial class migration2
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -258,15 +258,20 @@ namespace proyectoFeelings.Migrations
                     b.Property<bool?>("Active")
                         .HasColumnType("bit");
 
+                    b.Property<bool?>("AdminAccess")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Author")
+                        .HasColumnType("int");
+
                     b.Property<string>("Category")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Comment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("CurrentPrice")
+                    b.Property<int?>("CurrentPrice")
                         .HasColumnType("int");
 
                     b.Property<int>("CurrentStoreID")
@@ -276,13 +281,27 @@ namespace proyectoFeelings.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("NewAdminAccess")
+                        .HasColumnType("bit");
 
                     b.Property<string>("NewCategory")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NewDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewFullName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("NewPrice")
@@ -300,25 +319,52 @@ namespace proyectoFeelings.Migrations
                     b.Property<int?>("NewStoreID")
                         .HasColumnType("int");
 
-                    b.Property<int>("ProductID")
+                    b.Property<string>("NewStoreLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewStoreName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewStorePhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewUserPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NewUserStoreId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductID")
                         .HasColumnType("int");
 
                     b.Property<string>("Provider")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int?>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<bool>("Status")
+                    b.Property<bool?>("Status")
                         .HasColumnType("bit");
+
+                    b.Property<string>("StoreLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StoreName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StorePhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
-                    b.HasKey("RecordId");
+                    b.Property<string>("UserPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.HasIndex("CurrentStoreID");
+                    b.Property<int?>("UserStoreId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RecordId");
 
                     b.HasIndex("ProductID");
 
@@ -534,21 +580,11 @@ namespace proyectoFeelings.Migrations
 
             modelBuilder.Entity("proyectoFeelings.Models.Record", b =>
                 {
-                    b.HasOne("proyectoFeelings.Models.Store", "Store")
-                        .WithMany()
-                        .HasForeignKey("CurrentStoreID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("proyectoFeelings.Models.Product", "Product")
                         .WithMany()
-                        .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ProductID");
 
                     b.Navigation("Product");
-
-                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("proyectoFeelings.Models.StoreProduct", b =>

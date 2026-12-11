@@ -12,8 +12,8 @@ using proyectoFeelings.Data;
 namespace proyectoFeelings.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260908051238_migration71")]
-    partial class migration71
+    [Migration("20261013040202_migration6")]
+    partial class migration6
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -169,6 +169,9 @@ namespace proyectoFeelings.Migrations
                     b.Property<DateTime>("Datetime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("StoreID")
                         .HasColumnType("int");
 
@@ -258,6 +261,12 @@ namespace proyectoFeelings.Migrations
                     b.Property<bool?>("Active")
                         .HasColumnType("bit");
 
+                    b.Property<bool?>("AdminAccess")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Author")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Category")
                         .HasColumnType("nvarchar(max)");
 
@@ -277,10 +286,28 @@ namespace proyectoFeelings.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("NewAdminAccess")
+                        .HasColumnType("bit");
+
                     b.Property<string>("NewCategory")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NewDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewFullName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("NewPrice")
@@ -298,6 +325,24 @@ namespace proyectoFeelings.Migrations
                     b.Property<int?>("NewStoreID")
                         .HasColumnType("int");
 
+                    b.Property<string>("NewStoreLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewStoreName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewStorePhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewUserPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NewUserStoreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ProductID")
                         .HasColumnType("int");
 
@@ -310,7 +355,25 @@ namespace proyectoFeelings.Migrations
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
+                    b.Property<string>("StoreLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StoreName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StorePhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Total")
+                        .HasColumnType("int");
+
                     b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("UserStoreId")
                         .HasColumnType("int");
 
                     b.HasKey("RecordId");

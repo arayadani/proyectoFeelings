@@ -33,11 +33,24 @@ namespace proyectoFeelings.Controllers
         {
             var currentUser = await userManager.GetUserAsync(User);
             var storeId = (currentUser)?.StoreID;
+            if (storeId == null)
+            {
+                return NotFound();
+            }
+            var store = await _context.Store.FindAsync(storeId);
+
+            if (store == null)
+            {
+                return NotFound();
+
+            }
+
+           
             var model = new ProductViewModel
             {
                 User = currentUser,
-                StoreID = storeId ?? 0 // Assuming StoreID is an int, provide a default value if null/
-
+                StoreID = storeId ?? 0, // Assuming StoreID is an int, provide a default value if null/
+                StoreName = store.StoreName,
                 // Add any other properties your ViewModel contains
             };
             //  return View(currentUser);
@@ -99,6 +112,23 @@ namespace proyectoFeelings.Controllers
                 _context.StoreProduct.Add(StoreProduct);
                 await _context.SaveChangesAsync(); // Save the StoreProduct entity to the database
                 product.StoreProduct.Add(StoreProduct); // Add the StoreProduct to the Product's collection
+                var record = new Record
+                {
+                    Description = Product.Description,
+                    Code = Convert.ToInt32(Product.Code),
+                    CurrentPrice = Convert.ToInt32(Product.Price),
+                    Provider = Product.Provider,
+                    Status = Product.Status,
+                    Category = Product.Category,
+                    Author = currentUser.FullName,
+                    ProductID = product.ProductID,
+                    DateTime = DateTime.Now,
+                    Quantity = StoreProduct.Quantity,
+                    CurrentStoreID = (int)storeId,
+                    Comment = $"Se creo el producto: {product.Description}",
+                    Active = false
+                };
+                _context.Record.Add(record);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Producto creado correctamente";
                 return RedirectToAction(nameof(ProductList));
@@ -178,6 +208,7 @@ namespace proyectoFeelings.Controllers
                 Category = product.Category,
                 Quantity = storeProduct.Quantity,
 
+
             };
 
             return View(model);
@@ -224,9 +255,10 @@ namespace proyectoFeelings.Controllers
             var record = new Record
             {
                 ProductID = (int)model.ProductID,
+                Code = Convert.ToInt32(model.Code),
                 CurrentStoreID = model.StoreID,
                 Type = 3,
-                Quantity = storeProduct.Quantity,
+                Quantity = Quantity,
                 DateTime = DateTime.Now,
                 Active = false,
                 Comment = model.Comment,
@@ -237,11 +269,12 @@ namespace proyectoFeelings.Controllers
                 NewProvider = Provider != model.Provider ? model.Provider : null,
                 NewStatus = Status != model.Status ? model.Status : null,
                 NewQuantity = Quantity != model.Quantity ? model.Quantity : null,
-                Description =Description,
+                Author = currentUser.FullName,
+                Description = Description,
                 Category = Category,
                 Provider = Provider,
                 Status = Status,
-                
+
             };
             _context.Record.Add(record);
             await _context.SaveChangesAsync();
@@ -329,7 +362,6 @@ namespace proyectoFeelings.Controllers
 
 
             }).ToList();
-        //    Console.WriteLine(notifications + "HOLA TESTEO"); // Debugging line
 
             return View(notifications);
         }
@@ -396,6 +428,7 @@ namespace proyectoFeelings.Controllers
             var record = new Record
             {
                 ProductID = model.ProductID,
+                Code = Convert.ToInt32(model.Code),
                 CurrentStoreID = model.CurrentStoreID,
                 NewStoreID = userStoreID ?? 0, // Assuming StoreID is an int, provide a default value if null
                 Type = 1,
@@ -403,7 +436,9 @@ namespace proyectoFeelings.Controllers
                 NewQuantity = (storeProduct.Quantity - model.Quantity),
                 DateTime = DateTime.Now,
                 Active = true,
-                Comment = model.Comment
+                Comment = model.Comment,
+                Author = currentUser.FullName,
+
             };
             _context.Record.Add(record);
             await _context.SaveChangesAsync();
@@ -464,9 +499,11 @@ namespace proyectoFeelings.Controllers
 
             record.Active = false; 
             await _context.SaveChangesAsync();
+            var currentUser = await userManager.GetUserAsync(User);
             var record1 = new Record
             {
                 ProductID = ProductID,
+                Code = Convert.ToInt32(Code),
                 CurrentStoreID = CurrentStoreID,
                 NewStoreID = NewStoreID,
                 Type = 1,
@@ -474,12 +511,15 @@ namespace proyectoFeelings.Controllers
                 NewQuantity = NewQuantity,
                 DateTime = DateTime.Now,
                 Active = false,
-                Comment = $"Se rebajaron {Quantity-NewQuantity} productos"
+                Author = currentUser.FullName,
+                Comment = $"Se trasladaron {Quantity-NewQuantity} productos"
             };
             _context.Record.Add(record1);
             var record2 = new Record
             {
+
                 ProductID = ProductID,
+                Code = Convert.ToInt32(Code),
                 CurrentStoreID = CurrentStoreID,
                 NewStoreID = NewStoreID,
                 Type = 1,
@@ -487,7 +527,8 @@ namespace proyectoFeelings.Controllers
                 NewQuantity = NewstoreProduct.Quantity,
                 DateTime = DateTime.Now,
                 Active = false,
-                Comment = $"Se adicionaron {Quantity - NewQuantity} productos"
+                Author = currentUser.FullName,
+                Comment = $"Se recibieron {Quantity - NewQuantity} productos"
             };
             _context.Record.Add(record2);
             await _context.SaveChangesAsync();
@@ -498,6 +539,7 @@ namespace proyectoFeelings.Controllers
 
         public async Task<IActionResult> RejectMove(int ProductID, int StoreID, int Type)
         {
+            var currentUser = await userManager.GetUserAsync(User);
             var record = await _context.Record
                           .FirstOrDefaultAsync(r =>
                               r.CurrentStoreID == StoreID &&
@@ -511,10 +553,122 @@ namespace proyectoFeelings.Controllers
             }
 
             record.Active = false;
+            var record2 = new Record
+            {
+                ProductID = ProductID,
+                Code = Convert.ToInt32(record.Code),
+                CurrentStoreID = record.CurrentStoreID,
+                NewStoreID = record.NewStoreID,
+                Type = 1,
+                DateTime = DateTime.Now,
+                Active = false,
+                Author = currentUser.FullName,
+                Comment = $"Se declino la solicitud de traslado."
+            };
+            _context.Record.Add(record2);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Traslado declinado correctamente";
             return RedirectToAction(nameof(ProductNotification));
 
         }
+        //General reduction
+        [HttpGet]
+        public async Task<IActionResult> GeneralReduction()
+
+        {
+            var currentUser = await userManager.GetUserAsync(User);
+            var storeId = (currentUser)?.StoreID;
+
+            var Products = _context.Product
+        .SelectMany(p => p.StoreProduct
+            .Where(sp => sp.StoreID != storeId)
+            .Select(sp => new ProductViewModel
+            {
+                ProductID = p.ProductID,
+                Code = p.Code,
+                Description = p.Description,
+                StoreID = sp.StoreID,
+                Quantity = sp.Quantity,
+                StoreName = sp.Store.StoreName
+            }))
+        .ToList();
+
+            return View(Products);
+
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ProductReduction(int productId, int storeId)
+
+        {
+
+            if (productId == null || storeId == null)
+            {
+                return NotFound();
+            }
+            var product = await _context.Product.FindAsync(productId);
+            var storeProduct = await _context.StoreProduct.FindAsync(productId, storeId);
+
+            if (storeProduct == null)
+            {
+                return NotFound();
+
+            }
+
+            var model = new ProductViewModel
+            {
+                ProductID = product.ProductID,
+                Code = product.Code,
+                Description = product.Description,
+                StoreID = storeProduct.StoreID, // Assuming you want the StoreID from the first StoreProduct
+                Quantity = storeProduct.Quantity,
+
+
+            };
+
+            return View(model);
+
+        }
+        [HttpPost]
+        public async Task<IActionResult> ProductReduction(int productId, int storeId, int quantity,ProductViewModel model)
+        {
+
+            if (productId == null || storeId == null)
+            {
+                return NotFound();
+            }
+            var product = await _context.Product.FindAsync(productId);
+            var storeProduct = await _context.StoreProduct.FindAsync(productId, storeId);
+
+            if (storeProduct == null)
+            {
+                return NotFound();
+
+            }
+            var currentUser = await userManager.GetUserAsync(User);
+            var CurrentQuantity = storeProduct.Quantity;
+            storeProduct.Quantity = quantity;
+            var record1 = new Record
+            {
+                ProductID = productId,
+                CurrentStoreID = storeId,
+                Type = 7,
+                Quantity = CurrentQuantity,
+                NewQuantity = quantity,
+                DateTime = DateTime.Now,
+                Active = false,
+                Author = currentUser.FullName,
+                ReductionReason = model.Reason,
+                Comment = $"Se rebajaron {CurrentQuantity - quantity} productos por el administrador",
+                Code = Convert.ToInt32(model.Code)
+            };
+            _context.Record.Add(record1);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Producto rebajado correctamente por el administrador";
+
+            return RedirectToAction(nameof(GeneralReduction));
+        }
+
     }
 }

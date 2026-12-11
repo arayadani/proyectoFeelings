@@ -1,0 +1,404 @@
+﻿
+@{
+    ViewBag.Title = "Reportes de Inventario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">
+                        <i class="fas fa-boxes text-primary mr-2"></i>
+                        Reportes de inventario
+                    </h4>
+                    <small class="text-muted">
+                        Consulta y descarga de reportes finales
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+           
+
+            <div class="table-responsive">
+                <table id="tblReportes" class="table table-hover table-bordered w-100">
+
+                    <thead class="thead-dark">
+                        <tr>
+                            <th style="width: 5%">Número</th>
+                            <th>Nombre del reporte</th>
+                            <th>Descripción</th>
+                            <th style="width: 12%">Acción</th>
+                        </tr>
+                    </thead>
+                    
+<div class="card shadow-sm border-0">
+    <div class="bg-white">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-line text-success mr-2"></i>
+           Seleccione fecha inicial y final del reporte que desea
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+     
+            <div class="row align-items-end">
+
+                <div class="col-md-4">
+                    <label>Fecha inicial</label>
+                    <input type="date"
+                           id="desde"
+                           class="form-control"
+                           required />
+                </div>
+
+                <div class="col-md-4">
+                    <label>Fecha final</label>
+                    <input type="date"
+                           id="hasta"
+                           class="form-control"
+                           required />
+                </div>
+
+           
+
+            </div>
+        
+
+    </div>
+</div>
+
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Productos mas vendidos
+                            </td>
+                            <td>Reporte final de productos mas vendidos de todas las tiendas.</td>
+                           
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>2</td>
+                            <td>
+                                <i class="fas fa-file-pdf text-danger mr-2"></i>
+                                Productos menos vendidos
+                            </td>
+                            <td>Reporte final de productos menos vendidos de todas las tiendas.</td>
+                        
+                            <td class="text-center">
+                                 <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte2()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>3</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Rebajo de productos por administrador
+                            </td>
+                            <td>Reporte final de rebajas realizadas por administrador.</td>
+                        
+                            
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte3()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>4</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Ventas totales de todas las tiendas.
+                            </td>
+                            <td>Reporte final de ventas realizadas en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte4()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>5</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Ventas totales de una tienda específica.
+                            </td>
+                            <td>
+                                <select id="tienda" name="StoreName" class="form-control">
+                                    <option value="">Seleccione una tienda</option>
+                                    @foreach (var tienda in ViewBag.Tiendas)
+                                    {
+                                        <option value="@tienda.StoreID">@tienda.StoreName</option>
+                                    }
+                                </select>
+                            </td>
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte9()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>6</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de modificaciones de productos.
+                            </td>
+                            <td>Reporte de ediciones a productos en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte5()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>7</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de ingreso de nuevos productos.
+                            </td>
+                            <td>Reporte de ingresos de nuevos productos en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte6()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>8</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de inicio de sesion.
+                            </td>
+                            <td>Reporte de inicios de sesion en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte7()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>9</td>
+                            <td>
+                                <i class="fas fa-file-excel text-success mr-2"></i>
+                                Reporte de traslados de productos.
+                            </td>
+                            <td>Reporte de traslados de productos en todas las tiendas.</td>
+
+                        
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        onclick="descargarReporte8()">
+                                    <i class="fas fa-download"></i> Descargar reporte
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+
+            $('#tblReportes').DataTable({
+                language: {
+                    processing: "Procesando...",
+                    search: "Buscar:",
+                    lengthMenu: "Mostrar _MENU_ registros",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    infoEmpty: "No hay registros disponibles",
+                    infoFiltered: "(filtrado de _MAX_ registros)",
+                    loadingRecords: "Cargando...",
+                    zeroRecords: "No se encontraron reportes",
+                    emptyTable: "No hay reportes disponibles",
+                    paginate: {
+                        first: "Primero",
+                        previous: "Anterior",
+                        next: "Siguiente",
+                        last: "Último"
+                    }
+                },
+                pageLength: 10,
+                ordering: true,
+                responsive: true
+            });
+
+        });
+        
+
+    function descargarReporte() {
+
+        var desde = $('#desde').val();
+        var hasta = $('#hasta').val();
+
+        var url = '@Url.Action("ProductosMasVendidos", "Report")';
+
+        url += '?desde=' + encodeURIComponent(desde);
+        url += '&hasta=' + encodeURIComponent(hasta);
+
+        window.location.href = url;
+    }
+    function descargarReporte2() {
+
+        var desde = $('#desde').val();
+        var hasta = $('#hasta').val();
+
+        var url = '@Url.Action("ProductosMenosVendidos", "Report")';
+
+        url += '?desde=' + encodeURIComponent(desde);
+        url += '&hasta=' + encodeURIComponent(hasta);
+
+        window.location.href = url;
+    }
+     function descargarReporte3() {
+
+        var desde = $('#desde').val();
+        var hasta = $('#hasta').val();
+
+        var url = '@Url.Action("RebajoAdminProductos", "Report")';
+
+        url += '?desde=' + encodeURIComponent(desde);
+        url += '&hasta=' + encodeURIComponent(hasta);
+
+        window.location.href = url;
+    }
+
+    function descargarReporte4() {
+
+        var desde = $('#desde').val();
+        var hasta = $('#hasta').val();
+
+        var url = '@Url.Action("VentasTotales", "Report")';
+
+        url += '?desde=' + encodeURIComponent(desde);
+        url += '&hasta=' + encodeURIComponent(hasta);
+
+        window.location.href = url;
+    }
+
+        function descargarReporte5() {
+
+            var desde = $('#desde').val();
+            var hasta = $('#hasta').val();
+
+            var url = '@Url.Action("ModificacionProducto", "Report")';
+
+            url += '?desde=' + encodeURIComponent(desde);
+            url += '&hasta=' + encodeURIComponent(hasta);
+
+            window.location.href = url;
+        }
+        function descargarReporte6() {
+
+                var desde = $('#desde').val();
+                var hasta = $('#hasta').val();
+
+                var url = '@Url.Action("IngresoProducto", "Report")';
+
+                url += '?desde=' + encodeURIComponent(desde);
+                url += '&hasta=' + encodeURIComponent(hasta);
+
+                window.location.href = url;
+            }
+
+            function descargarReporte7() {
+
+                    var desde = $('#desde').val();
+                    var hasta = $('#hasta').val();
+
+                    var url = '@Url.Action("InicioDeSesion", "Report")';
+
+                    url += '?desde=' + encodeURIComponent(desde);
+                    url += '&hasta=' + encodeURIComponent(hasta);
+
+                    window.location.href = url;
+                }
+
+            function descargarReporte8() {
+
+                        var desde = $('#desde').val();
+                        var hasta = $('#hasta').val();
+
+                        var url = '@Url.Action("Traslados", "Report")';
+
+                        url += '?desde=' + encodeURIComponent(desde);
+                        url += '&hasta=' + encodeURIComponent(hasta);
+
+                        window.location.href = url;
+                    }
+
+                function descargarReporte9() {
+
+                            var desde = $('#desde').val();
+                            var hasta = $('#hasta').val();
+                            var tienda = $('#tienda').val();
+
+                            var url = '@Url.Action("VentasPorTienda", "Report")';
+
+                            url += '?desde=' + encodeURIComponent(desde);
+                            url += '&hasta=' + encodeURIComponent(hasta);
+                            url += '&tienda=' + encodeURIComponent(tienda);
+
+                            window.location.href = url;
+                        }
+    </script>
+
+}

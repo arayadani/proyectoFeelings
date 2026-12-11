@@ -36,31 +36,33 @@ namespace proyectoFeelings.Controllers
             if (!ModelState.IsValid) //aqui valida si el modelo NO es valido y entra al if
             {
                 return View(model);
-
             }
-            
                var user = await userManager.FindByEmailAsync(model.Email); //le dice al usermanager que busque a un user por medio del correo y lo guarda en la variable user
                if (user == null)
                {
-
                    return NotFound();
-
                }
                if (!user.Status) // check si el status NO es true y devuelve la vista del inactive user
                {
                    return RedirectToAction("InactiveUser");
-
                }
-           
             var result = await signInManager.PasswordSignInAsync(model.Email, model.Password, false, lockoutOnFailure: false); // crea la variable user y verifica que los variables matcheen con lo que ingresamos y entra o no al if
             if (result.Succeeded)
             {
+                var record = new Record
+                {
+                    Email = model.Email,
+                    DateTime = DateTime.Now,
+                    Active = false,
+                    Type = 8,
+                    Comment = $"Inicio de sesion por {model.Email}",
+                };
+                _context.Record.Add(record);
+                await _context.SaveChangesAsync();
                 return RedirectToAction("Index", "Home"); // que si se hizo el login correctamente redirige al controlador de home
             }
             ModelState.AddModelError(string.Empty, "Error al iniciar sesion");// si no se hace el login correctamente manda un error
             return View(model);
-
-
         }
 
 
@@ -112,6 +114,7 @@ namespace proyectoFeelings.Controllers
             }
           
 
+
             var model = new UserViewModel
             {
                 Id = user.Id,
@@ -133,7 +136,6 @@ namespace proyectoFeelings.Controllers
                   })
                   .ToList();
 
-
             return View(model);
         }
         // post: account/edituser/<userId>
@@ -144,7 +146,12 @@ namespace proyectoFeelings.Controllers
         {
         
             var user = await userManager.FindByIdAsync(model.Id);
-
+            var OldFullName = user.FullName;
+            var OldEmail = user.Email;
+            var OldAdminAccess = user.AdminAccess;
+            var OldStoreId = user.StoreID;
+            var OldUserPhoneNumber = user.PhoneNumber;
+            var OldStatus = user.Status;
             if (user == null)
             {
                 Console.WriteLine("Usuario no encontrado");
@@ -188,6 +195,30 @@ namespace proyectoFeelings.Controllers
                     }
                     await userManager.AddToRoleAsync(user, "User");
                 }
+                var currentUser = await userManager.GetUserAsync(User);
+                var record2 = new Record
+                {
+                    FullName = OldFullName,
+                    NewFullName = model.FullName,
+                    Email = OldEmail,
+                    NewEmail = model.Email,
+                    AdminAccess = OldAdminAccess,
+                    NewAdminAccess = model.AdminAccess,
+                    UserStoreId = OldStoreId,
+                    CurrentStoreID = (int)OldStoreId,
+                    NewUserStoreId = model.StoreId,
+                    UserPhoneNumber = OldUserPhoneNumber,
+                    NewUserPhoneNumber = model.PhoneNumber,
+                    Status = OldStatus,
+                    NewStatus = model.Status,
+                    DateTime = DateTime.Now,
+                    Author = currentUser.FullName,
+                    Active = false,
+                    Type = 4,
+                    Comment = $"Se editó el usuario {model.Email}"
+                };
+                _context.Record.Add(record2);
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(UserList));
             }
 
@@ -246,6 +277,25 @@ namespace proyectoFeelings.Controllers
                     {
                         await userManager.AddToRoleAsync(user, "User");
                     }
+                    var currentUser = await userManager.GetUserAsync(User);
+
+                    var record2 = new Record
+                    {
+                        FullName = model.Email,
+                        Email = model.Email,
+                        AdminAccess = model.AdminAccess,
+                        UserStoreId = model.StoreId,
+                        CurrentStoreID = model.StoreId,
+                        UserPhoneNumber = model.PhoneNumber,
+                        Status = model.Status,
+                        DateTime = DateTime.Now,
+                        Active = false,
+                        Author = currentUser.FullName,
+                        Type = 4,
+                        Comment = $"Se creo el usuario {model.Email}"
+                    };
+                    _context.Record.Add(record2);
+                    await _context.SaveChangesAsync();
                     TempData["SuccessMessage"] = "Usuario creado correctamente";
                     return RedirectToAction(nameof(UserList));
                 }
@@ -294,6 +344,23 @@ namespace proyectoFeelings.Controllers
 
             if (result.Succeeded)
             {
+                var currentUser = await userManager.GetUserAsync(User);
+
+                var record2 = new Record
+                {
+                    FullName = model.Email,
+                    Email = model.Email,
+                    UserStoreId = (int)user.StoreID,
+                    CurrentStoreID = (int)user.StoreID,
+                    Status = false,
+                    DateTime = DateTime.Now,
+                    Active = false,
+                    Author = currentUser.FullName,
+                    Type = 4,
+                    Comment = $"Se cambio la contraseña de {model.Email}"
+                };
+                _context.Record.Add(record2);
+                await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Contraseña editada correctamente";
                 return RedirectToAction(nameof(UserList));
             }
@@ -327,5 +394,6 @@ namespace proyectoFeelings.Controllers
 
     }
 }
+
 
 

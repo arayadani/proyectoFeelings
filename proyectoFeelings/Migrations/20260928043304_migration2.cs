@@ -5,24 +5,24 @@
 namespace proyectoFeelings.Migrations
 {
     /// <inheritdoc />
-    public partial class MakeCodeUnique : Migration
+    public partial class migration2 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateIndex(
-                name: "IX_Product_Code",
-                table: "Product",
-                column: "Code",
-                unique: true);
+            migrationBuilder.AddColumn<int>(
+                name: "Author",
+                table: "Record",
+                type: "int",
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropIndex(
-                name: "IX_Product_Code",
-                table: "Product");
+            migrationBuilder.DropColumn(
+                name: "Author",
+                table: "Record");
         }
     }
 }
